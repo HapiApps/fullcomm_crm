@@ -26,7 +26,7 @@ extension AuthApi on ApiService {
         "password": controllers.loginPassword.text,
         "fcm_token": fcmToken,
         "platform": kIsWeb ? "3" : "1",
-        "action": "login_jwt"
+        "action": "login"
       };
       final request = await http.post(Uri.parse(scriptApi),
           headers: {
