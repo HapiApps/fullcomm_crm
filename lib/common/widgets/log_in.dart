@@ -45,8 +45,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver{
       controllers.loginNumber.text = mobileNumber.toString();
       controllers.loginPassword.text = password.toString();
       if (kDebugMode) {//"9894647723"//ja&&Ga##
-        controllers.loginNumber.text = isRelease==false?"9999999991":"9585245494";
-        controllers.loginPassword.text = isRelease==false?"a1b2C3##":"a1b2C3##";
+        controllers.loginNumber.text = isRelease==false?"9900000000":"8122007995";
+        controllers.loginPassword.text = isRelease==false?"a1b2CC###":"sandhiyacrm@26";
       }
     });
   }
