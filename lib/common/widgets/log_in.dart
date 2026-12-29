@@ -38,8 +38,8 @@ class _LoginPageState extends State<LoginPage> {
       controllers.loginNumber.text = mobileNumber.toString();
       controllers.loginPassword.text = password.toString();
       if (kDebugMode) {
-        controllers.loginNumber.text = isRelease==false?"9999999991":"8220074826";
-        controllers.loginPassword.text = isRelease==false?"12345678":"Mahesh@123";
+        controllers.loginNumber.text = isRelease==false?"9900000000":"8122007995";
+        controllers.loginPassword.text = isRelease==false?"a1b2CC###":"sandhiyacrm@26";
       }
     });
   }
@@ -235,7 +235,7 @@ class _LoginPageState extends State<LoginPage> {
                           FocusScope.of(context).requestFocus(passwordFocus);
                         } else {
                           FocusScope.of(context).unfocus();
-                          apiService.loginCApi();
+                          apiService.loginCApi(context);
                         }
                       },
 

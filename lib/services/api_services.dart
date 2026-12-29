@@ -1239,7 +1239,7 @@ class ApiService {
     }
   }
 
-  void loginCApi() async {
+  void loginCApi(context) async {
     try {
       Map data = {
         "mobile_number": controllers.loginNumber.text,
@@ -1254,14 +1254,16 @@ class ApiService {
           body: jsonEncode(data),
           encoding: Encoding.getByName("utf-8"));
 
-      Map<String, dynamic> response = json.decode(request.body);
-      if (request.statusCode == 200) {
-        controllers.storage.write("f_name", response["s_name"]);
-        controllers.storage.write("mobile", controllers.loginNumber.text.trim());
-        controllers.storage.write("role", response["permission"]);
-        controllers.storage.write("role_name", "Admin");
-        controllers.storage.write("id", response["id"]);
-        controllers.storage.write("cos_id", response["cos_id"]);
+      print("STATUS: ${request.statusCode} BODY: ${request.body}");
+
+      final Map<String, dynamic> response = json.decode(request.body);
+
+      if (request.statusCode == 200 && response['id'] != null) {
+        controllers.storage.write("f_name", response['s_name']);
+        controllers.storage.write("mobile", response['s_mobile']);
+        controllers.storage.write("role", response['permission']);
+        controllers.storage.write("id", response['id']);
+        controllers.storage.write("cos_id", response['cos_id']);
         final prefs = await SharedPreferences.getInstance();
         prefs.setBool("loginScreen$versionNum", true);
         String input = "Admin";
@@ -1297,15 +1299,14 @@ class ApiService {
         Get.to(const NewDashboard(), duration: Duration.zero);
         controllers.loginCtr.reset();
       } else {
-        errorDialog(Get.context!, 'No Account Found');
         controllers.loginCtr.reset();
+        errorDialog(Get.context!, 'Invalid mobile number or password');
       }
     } catch (e) {
-      errorDialog(Get.context!, 'Login failed: ${e.toString()}');
       controllers.loginCtr.reset();
+      errorDialog(Get.context!, 'Login failed: ${e.toString()}');
     }
   }
-
   void loginHistoryApi() async {
     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
     WebBrowserInfo webBrowserInfo = await deviceInfo.webBrowserInfo;
