@@ -2851,28 +2851,42 @@ class ApiService {
   }
 
   Future<void> allTargetLeadsDetails() async {
+    print("TL 1: function start");
     controllers.isLead.value = false;
     final url = Uri.parse(scriptApi);
+    print("TL 2: URL = $url");
     controllers.allTargetLength.value = 0;
     try {
-      final response = await http.post(
-        url,
-        body: jsonEncode({
-          "search_type": "leads",
-          "cos_id": controllers.storage.read("cos_id"),
-          "role": controllers.storage.read("role"),
-          "id": controllers.storage.read("id"),
-          "lead_id": "0",
-          "action": "get_data"
-        }),
-      );
-      controllers.isLead.value=true;
+      final body = {
+        "search_type": "leads",
+        "cos_id": controllers.storage.read("cos_id"),
+        "role": controllers.storage.read("role"),
+        "id": controllers.storage.read("id"),
+        "lead_id": "0",
+        "action": "get_data"
+      };
+      print("TL 3: REQUEST = ${jsonEncode(body)}");
+
+      final response = await http.post(url, body: jsonEncode(body));
+      print("TL 4: STATUS = ${response.statusCode}");
+      print("TL 5: BODY = ${response.body}");
+
+      controllers.isLead.value = true;
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as List;
+        final decoded = jsonDecode(response.body);
+        print("TL 6: TYPE = ${decoded.runtimeType}");
+
+        final data = decoded as List;
+        print("TL 7: COUNT = ${data.length}");
+        if (data.isNotEmpty) print("TL 8: FIRST ROW = ${data[0]}");
+
         controllers.allTargetLength.value = data.length;
         controllers.isTargetLeadList.clear();
-        controllers.targetLeadsFuture.value = data.map((json) => NewLeadObj.fromJson(json)).toList();
-        for (int i = 0; i < controllers.allTargetLength.value; i++) {
+        controllers.targetLeadsFuture.value =
+            data.map((json) => NewLeadObj.fromJson(json)).toList();
+        print("TL 9: model convert success");
+
+        for (int i = 0; i < data.length; i++) {
           controllers.isTargetLeadList.add({
             "isSelect": false,
             "lead_id": data[i]["user_id"].toString(),
@@ -2880,16 +2894,21 @@ class ApiService {
             "mail_id": data[i]["email_id"].toString(),
           });
         }
+        print("TL 10: list added = ${controllers.isTargetLeadList.length}");
+        print("TL 11: future = ${controllers.targetLeadsFuture.length}");
+        print("TL 12: paginated = ${controllers.paginatedTargetLead.length}");
+        print("TL 13: search = '${controllers.searchQuery.value}'");
+        print("TL 14: page = ${controllers.currentPage.value}");
+        print("TL 15: sortBy = ${controllers.selectedProspectSortBy.value}");
+        print("TL 16: month = ${controllers.selectedMonth.value}");
       } else {
-        throw Exception('Failed to load leads: Status code ${response.body}');
+        throw Exception('Failed to load leads: ${response.statusCode} ${response.body}');
       }
-    } on SocketException {
-      throw Exception('No internet connection');
-    } on HttpException catch (e) {
-      throw Exception('Server error: ${e.toString()}');
-    } catch (e) {
+    } catch (e, stack) {
+      print("TL ERROR: $e");
+      print("TL STACK: $stack");
+      controllers.isLead.value = true;
       controllers.isTargetLeadList.clear();
-      throw Exception('Unexpected error: ${e.toString()}');
     }
   }
 
